@@ -33,7 +33,7 @@ cd token-recover-self-service-tools
 npm ci
 ```
 
-   `package.json` records version-pinned install-script approvals for `@tailwindcss/oxide` (Tailwind's native bindings) and `unrs-resolver` (used by the ESLint import resolver). No manual approval is needed for these locked versions. If npm reports unreviewed scripts after an update, inspect them with `npm install-scripts ls` before approving specific package versions. In npm 11.19.1, an unreviewed-script warning alone does not mean the script was blocked; unreviewed scripts still run by default.
+   `package.json` records a version-pinned install-script approval for `unrs-resolver` (used by the ESLint import resolver). No manual approval is needed for this locked version. If npm reports unreviewed scripts after an update, inspect them with `npm install-scripts ls` before approving specific package versions. In npm 11.19.1, an unreviewed-script warning alone does not mean the script was blocked; unreviewed scripts still run by default.
 
 3. (Optional) Configure the API endpoint by creating a `.env.local` file:
 
