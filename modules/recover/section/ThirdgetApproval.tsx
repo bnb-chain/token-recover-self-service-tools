@@ -17,7 +17,8 @@ export const GetApproval = () => {
   const [serverError, setServerError] = useState<string | null>(null);
 
   const handleGetApproval = async () => {
-    if (!symbol.trim()) {
+    const trimmedSymbol = symbol.trim();
+    if (!trimmedSymbol) {
       setError("Token symbol is required.");
       return;
     }
@@ -36,7 +37,7 @@ export const GetApproval = () => {
     setError("");
     setServerError(null);
     const [approval, err] = await getApproval({
-      token_symbol: symbol,
+      token_symbol: trimmedSymbol,
       owner_pub_key: publicKey,
       owner_signature: signature,
       claim_address: toAddress,
@@ -57,6 +58,7 @@ export const GetApproval = () => {
           value={symbol}
           onChange={(v) => { setSymbol(v); setError(""); }}
           placeholder="Enter token symbol"
+          hint="Leading and trailing spaces are removed when you submit."
         />
         <Input
           label="Public Key (bbcSigned.publicKey)"
