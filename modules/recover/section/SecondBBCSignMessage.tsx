@@ -1,24 +1,15 @@
 // SPDX-License-Identifier: LicenseRef-Innovation-Enabling
-import {
-  Input,
-  Select,
-  Button,
-  type SelectOption,
-} from "@/modules/recover/components";
-import { SectionWrapper } from "@/modules/recover/components/SectionWrapper";
-import { BEACON_CHAIN_DECIMAL } from "@/modules/recover/constants";
-import { getSignBytes } from "@/modules/recover/utils/bbcSdk";
-import { signBbcMessage, TrustWalletError } from "@/modules/recover/utils/trustWallet";
-import { isValidBBCAddress, isValidBSCAddress, isValidAmount } from "@/modules/recover/utils/validation";
-import BigNumber from "bignumber.js";
-import { useState } from "react";
+"@/modules/recover/componen "@/modules/recover/components/SectionWrapper" "@/modules/recover/constants";"@/modules/recover/utils/bbcSdk" "@/modules/recover/utils/trustWallet";
+"@/modules/recover/utils/validation";"bignumber.js";
+"react";
 
-export const networkMapping = {
+e
+  = {
   "Beacon Chain Mainnet": "Binance-Chain-Tigris",
   "Beacon Chain Testnet": "Binance-Chain-Ganges",
 };
 
-const WALLET_SIGN_SNIPPET = `// Paste this in the browser console after Generate Sign Message.
+`// Paste this in the browser console after Generate Sign Message.
 // Switch Trust Wallet to the Beacon Chain account (bnb1...) first, then connect.
 const provider = window.TrustBinanceChain ?? window.BinanceChain;
 await provider.requestAccounts();
@@ -39,45 +30,42 @@ console.log("Signed; bbcSigned ready");
 //   "publicKey": "0x..."
 // }`;
 
-const isValidBeaconAddress = (address: string, chainId: string): boolean => {
-  if (chainId === "Binance-Chain-Ganges") {
-    return /^tbnb1[a-z0-9]{38}$/.test(address);
+string, chainId: string): 
+  (chainId === "Binance-Chain-Ganges") {
+     /^tbnb1[a-z0-9]{38}$/.test(address);
   }
-  return isValidBBCAddress(address);
+  
 };
+BBCSignMessage = () => { [recoverToAddress, setRecoverToAddress] = useState<string>("");
+ [beaconChainAddress, setBeaconChainAddress] = useState<string>("");
+[amount, setAmount] = useState<string>("");
+ [symbol, setSymbol] = useState<string>("");
+[chainId, setChainId] = useState<string>("Binance-Chain-Tigris");st [bytes, setBytes] = useState<string>("");
+[error, setError] = useState<string>("");
+   [signing, setSigning] = useState(false);
+  [signedPublicKey, setSignedPublicKey] = useState<string>("");
+   [signedSignature, setSignedSignature] = useState<string>("");
 
-export const BBCSignMessage = () => {
-  const [recoverToAddress, setRecoverToAddress] = useState<string>("");
-  const [beaconChainAddress, setBeaconChainAddress] = useState<string>("");
-  const [amount, setAmount] = useState<string>("");
-  const [symbol, setSymbol] = useState<string>("");
-  const [chainId, setChainId] = useState<string>("Binance-Chain-Tigris");
-  const [bytes, setBytes] = useState<string>("");
-  const [error, setError] = useState<string>("");
-  const [signing, setSigning] = useState(false);
-  const [signedPublicKey, setSignedPublicKey] = useState<string>("");
-  const [signedSignature, setSignedSignature] = useState<string>("");
-
-  const networkOptions: SelectOption[] = Object.entries(networkMapping).map(
+ networkOptions: SelectOption[] = Object.entries(networkMapping).map(
     ([network, id]) => ({
       value: id,
       label: network,
     })
   );
 
-  const handleGenerate = async () => {
-    if (!symbol.trim()) { setError("Token symbol is required."); return; }
-    if (!isValidAmount(amount)) { setError("Amount must be a positive number."); return; }
-    if (!isValidBSCAddress(recoverToAddress)) { setError("Invalid BSC address. Must be 0x followed by 40 hex characters."); return; }
-    if (!Object.values(networkMapping).includes(chainId)) { setError("Invalid network."); return; }
+   handleGenerate = 
+     (!symbol.trim()) { setError("Token symbol is required."); return; }
+ (!isValidAmount(amount)) { setError("Amount must be a positive number."); return; }
+(!isValidBSCAddress(recoverToAddress)) { setError("Invalid BSC address. Must be 0x followed by 40 hex characters."); return; }
+ (!Object.values(networkMapping).includes(chainId)) { setError("Invalid network."); return; }
     setError("");
     setSignedPublicKey("");
     setSignedSignature("");
     // Convert human-readable amount to base units (×10^8 for BEP2/BEP8).
-    const _amount = new BigNumber(amount)
+     BigNumber(amount)
       .multipliedBy(BEACON_CHAIN_DECIMAL)
       .toFixed();
-    const nextBytes = await getSignBytes({
+   getSignBytes({
       to: recoverToAddress,
       amount: _amount,
       symbol,
@@ -86,13 +74,14 @@ export const BBCSignMessage = () => {
     setBytes(nextBytes.toString());
   };
 
-  const handleSign = async () => {
-    if (!bytes) {
+(!bytes) {
       setError("Generate the sign message first.");
-      return;
+    
     }
-    const fallback = beaconChainAddress.trim();
-    if (fallback && !isValidBeaconAddress(fallback, chainId)) {
+    beaconChainAddress.trim();
+    i
+  
+      f (fallback && !isValidBeaconAddress(fallback, chainId)) {
       setError(
         chainId === "Binance-Chain-Ganges"
           ? "Invalid Beacon Chain address. Testnet addresses start with tbnb1."
@@ -103,26 +92,24 @@ export const BBCSignMessage = () => {
     setError("");
     setSigning(true);
     try {
-      const { signed, address } = await signBbcMessage({
-        messageToSign: bytes,
-        chainId,
+      const { signed, address } =signBbcMessage({
+        message  sageToSign: bytes,
+       chainId,
         fallbackAddress: fallback || undefined,
       });
       setBeaconChainAddress(address);
       setSignedPublicKey(signed.publicKey);
       setSignedSignature(signed.signature);
-    } catch (err) {
-      const message =
-        err instanceof TrustWalletError
+     TrustWalletError
           ? err.message
           : "Failed to sign with Trust Wallet.";
       setError(message);
-    } finally {
+    }{
       setSigning(false);
     }
   };
 
-  return (
+(
     <SectionWrapper title="2. Generate Sign Message for Wallet to Sign (Beacon Chain)">
       <p className="text-sm leading-relaxed text-gray-700 dark:text-gray-300">
         Before you generate the message or sign, open Trust Wallet and switch to the{" "}
